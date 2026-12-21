@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>演示工作台 · 物理演示台</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body class="lab-body">
+
+<!-- 顶栏 -->
+<header class="lab-topbar">
+  <a class="back-btn" href="index.html" title="返回模型库">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    <span>模型库</span>
+  </a>
+  <div class="lab-title">
+    <div class="lab-title-main"><span id="modelIcon">🏃</span> <b id="modelTitle">模型演示</b></div>
+    <div class="lab-title-sub"><span id="modelSection"></span> · 课堂演示工作台</div>
+  </div>
+  <div class="lab-top-actions">
+    <button class="btn sm" id="lessonBtn" title="课堂讲解">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      课堂讲解
+    </button>
+    <button class="btn sm" id="formulaBtn" title="公式推演（可放大）">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+      公式推演
+    </button>
+    <button class="btn sm" id="fullscreenBtn" title="全屏演示">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      <span id="fsLabel">全屏</span>
+    </button>
+    <button class="btn sm icon" id="resetAllBtn" title="重置全部">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- 三栏主体 -->
+<div class="lab-layout" id="labLayout">
+
+  <!-- 左：参数控制 -->
+  <aside class="sidebar left-sidebar" id="leftSidebar">
+    <div class="side-scroll">
+      <section class="side-sec">
+        <div class="side-sec-title"><span class="kicker">01 / SCENARIO</span><h3>情形预设</h3></div>
+        <select class="select" id="presetSelect" style="width:100%"></select>
+      </section>
+
+      <section class="side-sec" id="casesSec" style="display:none">
+        <div class="side-sec-title"><span class="kicker">02 / CASES</span><h3>细分情形</h3></div>
+        <div class="case-tabs" id="caseTabs"></div>
+      </section>
+
+      <section class="side-sec">
+        <div class="side-sec-title"><span class="kicker">03 / PARAMETERS</span><h3>物理参数</h3><span class="tip">拖动即时联动</span></div>
+        <div id="paramList"></div>
+      </section>
+
+      <section class="side-sec">
+        <div class="side-sec-title"><span class="kicker">04 / DISPLAY</span><h3>显示选项</h3></div>
+        <div class="toggle-list" id="toggleList"></div>
+      </section>
+
+      <section class="side-sec">
+        <button class="btn sm ghost" id="clearTrailBtn" style="width:100%">清除轨迹</button>
+      </section>
+
+      <!-- 运动学图像：置于左侧栏底部，不占用中间演示区 -->
+      <section class="side-sec graph-sec">
+        <div class="side-sec-title"><span class="kicker">ANALYSIS / 运动学图像</span></div>
+        <div class="graph-controls-mini">
+          <select class="select sm" id="graphType"></select>
+          <span class="graph-legend" id="graphLegend"></span>
+        </div>
+        <div class="graph-canvas-box"><canvas id="graphCanvas"></canvas></div>
+        <div class="graph-foot">
+          <div class="graph-toggles" id="graphToggles"></div>
+          <div class="graph-tools">
+            <button class="btn sm" id="graphZoomIn">放大</button>
+            <button class="btn sm" id="graphZoomOut">缩小</button>
+            <button class="btn sm" id="graphFit">自适应</button>
+            <span class="tip" id="graphTip">悬停读数</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- 中：演示区 -->
+  <main class="stage" id="stage">
+    <div class="stage-head">
+      <div class="stage-head-left">
+        <span class="kicker">SIMULATION / 演示区</span>
+        <span class="stage-badge" id="caseBadge"></span>
+      </div>
+      <div class="stage-head-right">
+        <span class="live-dot"></span><span class="tip" id="statusText">就绪</span>
+      </div>
+    </div>
+
+    <div class="canvas-box" id="canvasBox">
+      <canvas id="simCanvas"></canvas>
+      <div class="canvas-overlay" id="canvasHint"></div>
+    </div>
+
+    <!-- 播放控制条 -->
+    <div class="playbar">
+      <button class="btn icon play-main" id="playBtn" title="播放/暂停">
+        <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="btn icon" id="stepBackBtn" title="单步后退">⏮</button>
+      <button class="btn icon" id="stepBtn" title="单步前进">⏭</button>
+      <button class="btn icon" id="restartBtn" title="重新开始">↺</button>
+      <div class="time-readout mono"><span id="timeVal">0.00</span> <small>s</small></div>
+      <input type="range" class="range timeline" id="timeline" min="0" max="1000" value="0">
+      <select class="select sm" id="speedSelect" title="播放速度">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+
+  </main>
+
+  <!-- 右：数据/讲解 -->
+  <aside class="sidebar right-sidebar" id="rightSidebar">
+    <div class="side-scroll">
+      <section class="side-sec">
+        <div class="side-sec-title"><span class="kicker">LIVE DATA</span><h3>实时读数</h3><span class="rec-dot"></span></div>
+        <div class="readout-grid" id="readoutGrid"></div>
+      </section>
+
+      <section class="side-sec" id="featureSec" style="display:none">
+        <div class="side-sec-title"><span class="kicker">KEY VALUES</span><h3>特征量</h3></div>
+        <div class="feature-list" id="featureList"></div>
+      </section>
+
+      <section class="side-sec" id="fbdSec" style="display:none">
+        <div class="side-sec-title"><span class="kicker">FREE BODY</span><h3>受力分析</h3></div>
+        <div class="fbd-box"><canvas id="fbdCanvas"></canvas></div>
+      </section>
+
+      <section class="side-sec">
+        <details class="panel" id="lessonPanel">
+          <summary>课堂讲解 <span class="chip accent" id="lessonStep">1 / 1</span></summary>
+          <div class="panel-body">
+            <div class="lesson-box">
+              <h4 id="lessonTitle"></h4>
+              <p id="lessonText"></p>
+              <div class="lesson-formula" id="lessonFormula"></div>
+            </div>
+            <div class="lesson-actions">
+              <button class="btn sm" id="lessonPrev">上一步</button>
+              <button class="btn sm primary" id="lessonNext">下一步</button>
+              <button class="btn sm ghost" id="lessonDemo">演示本步</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="side-sec">
+        <details class="panel" open>
+          <summary>核心公式 · 点击放大推演</summary>
+          <div class="panel-body">
+            <div class="formula-mini" id="formulaMini"></div>
+            <button class="btn sm primary" id="expandFormulaBtn" style="width:100%;margin-top:10px">放大查看推演 ↗</button>
+          </div>
+        </details>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<!-- 公式推演弹窗 -->
+<div class="modal-backdrop" id="formulaModal">
+  <div class="modal formula-modal">
+    <div class="formula-modal-head">
+      <div><span class="kicker">DERIVATION / 公式推演</span><h2 id="formulaModalTitle">公式推演</h2></div>
+      <button class="btn sm icon" id="closeFormula" title="关闭">✕</button>
+    </div>
+    <div class="formula-steps" id="formulaSteps"></div>
+  </div>
+</div>
+
+<!-- 课堂讲解弹窗（全屏演示时用） -->
+<div class="modal-backdrop" id="lessonModal">
+  <div class="modal lesson-modal">
+    <div class="close-row"><button class="btn sm ghost" id="closeLesson">✕ 关闭</button></div>
+    <span class="kicker">CLASSROOM LESSON</span>
+    <h2 id="lessonModalTitle">课堂讲解</h2>
+    <div id="lessonModalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.__labErrors=[];
+window.addEventListener('error',function(e){window.__labErrors.push((e.message||'')+' @ '+(e.filename||'').split('/').pop()+':'+e.lineno)});
+</script>
+<script src="assets/katex/katex.min.js"></script>
+<script src="js/models/registry.js"></script>
+<script src="js/core.js"></script>
+<script src="js/models/helpers.js"></script>
+<script src="js/models/boat-crossing.js"></script>
+<script src="js/models/horizontal-projectile.js"></script>
+<script src="js/models/uniform-acceleration.js"></script>
+<script src="js/models/oblique-projectile.js"></script>
+<script src="js/models/force-composition.js"></script>
+<script src="js/models/dynamic-equilibrium.js"></script>
+<script src="js/models/free-fall.js"></script>
+<script src="js/models/curve-condition.js"></script>
+<script src="js/models/newton-second.js"></script>
+<script src="js/models/circular-motion.js"></script>
+<script src="js/models/gravitation.js"></script>
+<script src="js/models/chase-meet.js"></script>
+<script src="js/models/block-model.js"></script>
+<script src="js/models/overweight.js"></script>
+<script src="js/models/orbit-transfer.js"></script>
+<script src="js/models/mechanical-energy.js"></script>
+<script src="js/models/satellite-chase.js"></script>
+<script src="js/models/binary-star.js"></script>
+<script src="js/models/cosmic-velocity.js"></script>
+<script src="js/lab.js"></script>
+</body>
+</html>

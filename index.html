@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理演示台 · 高中物理课堂演示平台</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+<div class="page-bg" aria-hidden="true">
+  <div class="orb orb-4"></div>
+  <div class="orb orb-5"></div>
+  <div class="orb orb-6"></div>
+  <div class="float-dots page-dots">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+</div>
+
+<header class="home-topbar">
+  <a class="brand" href="index.html">
+    <div class="brand-mark">理</div>
+    <div class="brand-text"><b>物理演示台</b><span>PHYSICS STUDIO</span></div>
+  </a>
+  <nav class="top-nav">
+    <a href="#catalog">模型中心</a>
+    <a href="#" id="helpBtn">使用指南</a>
+  </nav>
+  <div class="top-search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+    <input id="search" type="text" placeholder="搜索模型 / 知识点 / 章节…" autocomplete="off">
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="float-dots">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <svg class="hero-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,60 C240,110 480,10 720,55 C960,100 1200,30 1440,70 L1440,120 L0,120 Z"/>
+      </svg>
+    </div>
+    <div class="wrap hero-grid">
+      <div class="fade-up">
+        <div class="kicker">洞察世界 · 万物之理</div>
+        <h1>让抽象的规律，<br><span class="g">在眼前发生。</span></h1>
+        <p class="sub">为课堂而生的高中物理演示平台。按教材大纲编排必修一、必修二核心模型，参数实时联动、矢量即时分解、图像同步推演。一次演示，讲透一个道理。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#catalog">进入模型中心 →</a>
+          <button class="btn" id="heroHelp">如何使用</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b id="statModels">19</b><span>交互演示模型</span></div>
+          <div class="stat"><b>2</b><span>必修分册</span></div>
+          <div class="stat"><b>∞</b><span>参数组合</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <svg viewBox="0 0 420 230" width="100%" height="100%" fill="none">
+          <defs>
+            <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#248f72"/><stop offset="1" stop-color="#3a7fc4"/></linearGradient>
+            <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#248f72"/></marker>
+            <marker id="ab" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#3a7fc4"/></marker>
+            <marker id="ao" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#df7f3c"/></marker>
+          </defs>
+          <g stroke="#e6edf2" stroke-width="1">
+            <path d="M40 40V200H400"/><path d="M40 80H400M40 120H400M40 160H400" stroke-dasharray="3 6"/>
+            <path d="M120 40V200M200 40V200M280 40V200M360 40V200" stroke-dasharray="3 6"/>
+          </g>
+          <path d="M40 60 Q 200 190 390 175" stroke="url(#pg)" stroke-width="2.5" stroke-dasharray="5 5"/>
+          <g fill="#248f72">
+            <circle cx="105" cy="98" r="3.5"/><circle cx="170" cy="130" r="3.5"/>
+            <circle cx="235" cy="152" r="3.5"/><circle cx="300" cy="166" r="3.5"/>
+          </g>
+          <circle cx="235" cy="152" r="7" fill="none" stroke="#248f72" stroke-width="2"/>
+          <path d="M235 152 L295 152" stroke="#3a7fc4" stroke-width="2.5" marker-end="url(#ab)"/>
+          <path d="M235 152 L235 208" stroke="#df7f3c" stroke-width="2.5" marker-end="url(#ao)"/>
+          <path d="M235 152 L295 208" stroke="#248f72" stroke-width="2.5" marker-end="url(#ar)"/>
+          <text x="300" y="146" fill="#3a7fc4" font-size="12" font-family="monospace">vₓ</text>
+          <text x="240" y="206" fill="#df7f3c" font-size="12" font-family="monospace">vᵧ</text>
+          <text x="300" y="216" fill="#248f72" font-size="12" font-family="monospace">v</text>
+          <text x="44" y="222" fill="#96a7b7" font-size="11" font-family="monospace">O</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-strip">
+    <div class="wrap fs-grid">
+      <div class="fs-item"><span class="fs-ico">⛶</span><div><b>全屏演示</b><p>一键聚焦画布，投影清晰无干扰</p></div></div>
+      <div class="fs-item"><span class="fs-ico">∑</span><div><b>公式放大</b><p>标准排版推演，分步讲清来龙去脉</p></div></div>
+      <div class="fs-item"><span class="fs-ico">⇄</span><div><b>参数联动</b><p>动画与图像同源更新，临界阻尼细腻</p></div></div>
+      <div class="fs-item"><span class="fs-ico">➚</span><div><b>矢量分解</b><p>速度与受力箭头实时标注、随动分解</p></div></div>
+    </div>
+  </section>
+
+  <div class="wrap" id="catalog">
+    <div class="filterbar">
+      <div class="book-tabs" id="bookTabs">
+        <button class="book-tab active" data-book="all">全部模型</button>
+        <button class="book-tab" data-book="p1">必修 第一册</button>
+        <button class="book-tab" data-book="p2">必修 第二册</button>
+      </div>
+      <div class="filter-count" id="filterCount"></div>
+    </div>
+    <div id="catalogList"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-quote">“ 洞察世界，万物之理。”</div>
+    <div class="footer-line">格物致知，学以致用 —— 愿每一次演示，都在学生心里留下一束光。</div>
+    <div class="footer-meta">物理演示台 · 按人教版必修一 / 必修二教材大纲编排 · 离线可用，打开即讲</div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal">
+    <div class="close-row"><button class="btn sm ghost" id="closeHelp">✕ 关闭</button></div>
+    <span class="kicker">使用指南</span>
+    <h2>为课堂演示而设计</h2>
+    <p>演示动画始终占据主体，其余面板只为"讲清楚"服务。</p>
+    <h3>工作台里能做什么</h3>
+    <ul>
+      <li><b>全屏教学</b>：一键全屏，隐藏一切干扰；支持播放、暂停、单步、倍速与时间轴拖动。</li>
+      <li><b>公式放大</b>：点击"公式推演"打开放大窗口，标准排版、分步展示推导全过程。</li>
+      <li><b>参数联动</b>：拖动滑块，动画、矢量与图像同源实时更新；临界值附近自动阻尼，便于精确观察。</li>
+      <li><b>矢量分解</b>：主画布叠加速度与受力箭头及正交分解，可按需勾选显示。</li>
+      <li><b>图像对比</b>：v-t / x-t 图随播放推进，可切换类型并叠加同一模型下不同情形。</li>
+      <li><b>受力分析</b>：右侧独立受力图，与主画布同步，帮助建立"力—运动"的因果链。</li>
+    </ul>
+    <h3>上课建议</h3>
+    <p>投影时先切到全屏，用预设快速定位到要讲的情形，再拖动参数，让学生看见规律如何随条件变化。</p>
+  </div>
+</div>
+
+<script src="js/models/registry.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
