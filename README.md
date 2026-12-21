@@ -2,6 +2,10 @@
 
 An interactive, browser-based visualization platform for high-school physics, developed as part of the **AI4Life × Physics** research project. Physics Studio turns core concepts into hands-on classroom demonstrations: adjust a parameter or switch a scenario, and the animation, force and velocity vectors, live readings, formulas, and motion graphs update together.
 
+## Live Demo
+
+Try Physics Studio in your browser: <https://moonwhite-sec.github.io/Physics-Studio/>
+
 ## Features
 
 - **19 interactive models** organized by chapter for Compulsory Volumes 1 and 2 of the Chinese high-school physics curriculum. Browse by volume or search by topic.
