@@ -71,10 +71,14 @@ window.MODELS['binary-star']={
     }
     // 星体（大小随质量）
     const s1=0.28+0.12*Math.sqrt(q.m1),s2=0.28+0.12*Math.sqrt(q.m2);
-    g.dot(x1,y1,Math.max(5,s1*8),C.blue,'#ffffff');
-    g.dot(x2,y2,Math.max(5,s2*8),C.orange,'#ffffff');
-    g.text(x1,y1+s1*8+14,`m₁=${M.fmt(q.m1,1)}`,C.blue,11,'center');
-    g.text(x2,y2+s2*8+14,`m₂=${M.fmt(q.m2,1)}`,C.orange,11,'center');
+    const r1=Math.max(5,s1*8),r2=Math.max(5,s2*8);
+    g.dot(x1,y1,r1,C.blue,'#ffffff');
+    g.dot(x2,y2,r2,C.orange,'#ffffff');
+    // 质量标注沿各自轨道半径向外偏移（像素），窄屏与大屏都不会漂出画布。
+    const [p1x,p1y]=g.P(x1,y1),[p2x,p2y]=g.P(x2,y2);
+    const ux=Math.cos(th),uy=Math.sin(th);
+    g.textPx(p1x+ux*(r1+16),p1y-uy*(r1+16),`m₁=${M.fmt(q.m1,1)}`,C.blue,11,'center','middle','600');
+    g.textPx(p2x-ux*(r2+16),p2y+uy*(r2+16),`m₂=${M.fmt(q.m2,1)}`,C.orange,11,'center','middle','600');
     g.textPx(g.w-14,20,`周期 T = ${M.fmt(q.T,2)}   ω = ${M.fmt(q.w,3)}`,C.green,12,'right','middle','600');
   },
   drawGraph(ctx,g){

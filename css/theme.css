@@ -189,3 +189,25 @@ details.panel .panel-body{padding:0 14px 14px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ============================================================
+   多端基础适配：安全区、键盘焦点与触控目标
+   ============================================================ */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a,button,input,select,summary{-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.modal-open{overflow:hidden}
+.katex{max-width:100%}
+
+/* 手机、平板及任何触控设备：加大可点击区域与滑块手柄 */
+@media (max-width:980px),(pointer:coarse){
+  .btn{min-height:40px}
+  .btn.sm{padding:8px 12px}
+  .btn.icon{width:42px;height:42px;padding:8px}
+  .select{padding-top:10px;padding-bottom:10px}
+  .checkbox{padding:4px 0;min-height:32px}
+  .range{height:6px}
+  .range::-webkit-slider-thumb{width:22px;height:22px;border-width:3px}
+  .range::-moz-range-thumb{width:16px;height:16px;border-width:3px}
+}

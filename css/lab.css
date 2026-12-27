@@ -1,7 +1,7 @@
 /* ============================================================
    演示工作台布局 · 小清新
    ============================================================ */
-.lab-body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.lab-body{height:100vh;height:100dvh;width:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 
 /* 顶栏 */
 .lab-topbar{
@@ -14,11 +14,11 @@
   padding:7px 10px;border-radius:var(--r-sm);transition:all var(--t-fast);
 }
 .back-btn:hover{background:var(--bg-3);color:var(--accent)}
-.lab-title{padding-left:var(--sp-3);border-left:1px solid var(--line-1)}
+.lab-title{padding-left:var(--sp-3);border-left:1px solid var(--line-1);min-width:0}
 .lab-title-main{font-size:15px;color:var(--tx-0);display:flex;align-items:center;gap:7px}
 .lab-title-main span{font-size:17px}
 .lab-title-sub{font-size:10px;color:var(--tx-3);font-family:var(--mono);letter-spacing:.04em;margin-top:2px}
-.lab-top-actions{margin-left:auto;display:flex;gap:7px;align-items:center}
+.lab-top-actions{margin-left:auto;display:flex;gap:7px;align-items:center;flex:none}
 
 /* 三栏 */
 .lab-layout{
@@ -28,7 +28,7 @@
 .sidebar{background:var(--bg-1);min-height:0;overflow:hidden}
 .left-sidebar{border-right:1px solid var(--line-1)}
 .right-sidebar{border-left:1px solid var(--line-1)}
-.side-scroll{height:100%;overflow-y:auto;padding:var(--sp-4)}
+.side-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:var(--sp-4)}
 .side-sec{padding-bottom:var(--sp-4);margin-bottom:var(--sp-4);border-bottom:1px solid var(--line-1)}
 .side-sec:last-child{border-bottom:none;margin-bottom:0}
 .side-sec-title{display:flex;align-items:baseline;gap:8px;margin-bottom:var(--sp-3);flex-wrap:wrap}
@@ -60,7 +60,7 @@
 .toggle-list{display:flex;flex-direction:column;gap:9px}
 
 /* 中间演示区 */
-.stage{background:var(--bg-0);min-width:0;min-height:0;display:flex;flex-direction:column;padding:var(--sp-3) var(--sp-4);overflow-y:auto;flex:1}
+.stage{background:var(--bg-0);min-width:0;min-height:0;display:flex;flex-direction:column;padding:var(--sp-3) var(--sp-4);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1}
 .stage-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex:none}
 .stage-head-left{display:flex;align-items:center;gap:10px}
 .stage-badge{font-size:11px;color:var(--accent-2);background:var(--accent-2-soft);padding:3px 9px;border-radius:5px;font-weight:600}
@@ -132,10 +132,12 @@
 .modal-backdrop{
   position:fixed;inset:0;background:rgba(27,44,59,.28);backdrop-filter:blur(6px);
   z-index:200;display:none;align-items:center;justify-content:center;padding:var(--sp-5);
+  overscroll-behavior:contain;
 }
 .modal-backdrop.show{display:flex}
 .modal{
-  width:min(680px,100%);max-height:88vh;overflow:auto;
+  width:min(680px,100%);max-height:88vh;max-height:88dvh;overflow:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   background:var(--bg-1);border:1px solid var(--line-2);border-radius:var(--r-lg);
   box-shadow:var(--sh-2);padding:var(--sp-6);
 }
@@ -156,6 +158,39 @@
 .lm-step p{font-size:13px;color:var(--tx-2);line-height:1.85}
 .lm-step .mono{color:var(--accent-2);margin-top:7px;font-size:13px}
 
+/* 公式较长时在容器内横向滚动，不撑破弹窗与侧栏 */
+.formula-scroll-hint{display:none;font-size:11px;color:var(--tx-3);margin-top:4px}
+.fstep-eq,.formula-mini,.lesson-formula,.lm-step .mono,.lesson-box{max-width:100%}
+.fstep-eq,.formula-mini,.lesson-formula,.lm-step .mono{
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+}
+.formula-mini{gap:2px}
+.fmini-item{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:3px 0}
+.lesson-formula,.lm-step .mono{overflow-x:auto;overflow-y:hidden}
+
+/* 手机 / 平板的底部分区导航（宽屏隐藏） */
+.lab-mobile-nav{display:none}
+
+/* 手机竖屏进入动画全屏时的旋转引导 */
+.rotate-prompt{
+  display:none;position:fixed;inset:0;z-index:500;
+  flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:24px;text-align:center;color:var(--tx-1);
+  background:
+    radial-gradient(420px 260px at 50% 35%,rgba(36,143,114,.14),transparent 70%),
+    linear-gradient(160deg,#f8fbfc,#edf5f4);
+}
+.rotate-glyph{
+  width:88px;height:88px;border-radius:26px;display:flex;align-items:center;justify-content:center;
+  color:var(--accent);background:#fff;border:1px solid var(--line-1);box-shadow:var(--sh-2);
+  animation:rotateHint 2.6s ease-in-out infinite;
+}
+.rotate-glyph svg{width:64px;height:64px}
+.rotate-prompt strong{font-size:19px;color:var(--tx-0);margin-top:8px}
+.rotate-prompt p{font-size:13px;line-height:1.75;color:var(--tx-2);max-width:300px}
+.rotate-prompt .btn{margin-top:8px;min-width:112px;min-height:44px}
+@keyframes rotateHint{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+
 .toast{
   position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
   background:var(--bg-1);border:1px solid var(--line-2);color:var(--tx-0);
@@ -164,24 +199,194 @@
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* 全屏演示模式：隐藏两侧栏 */
+/* ============================================================
+   多端布局
+   桌面：三栏同屏；手机/窄平板：底部分区保留全部功能；
+   全屏演示：只保留画布与控制条，移动端竖屏时引导转为横屏。
+   ============================================================ */
+
+/* 紧凑桌面（横屏平板、小尺寸笔记本）：三栏同步收紧间距 */
+@media(max-width:1180px){
+  .lab-layout{grid-template-columns:228px minmax(0,1fr) 256px}
+  .lab-topbar{gap:10px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .stage{padding:10px 12px 12px}
+}
+
+/* 手机、竖屏平板、窄窗口：单栏分区 */
+@media(max-width:980px){
+  .lab-topbar{gap:12px;padding-left:max(var(--sp-4),env(safe-area-inset-left));padding-right:max(var(--sp-4),env(safe-area-inset-right))}
+  .lab-layout{display:block;position:relative;overflow:hidden;min-height:0}
+  .lab-layout>.sidebar,.lab-layout>.stage{
+    position:absolute;inset:0;width:auto;height:auto;min-height:0;
+    border-left:0;border-right:0;display:none;
+  }
+  .lab-layout[data-pane="stage"]>.stage{display:flex}
+  .lab-layout[data-pane="params"]>.left-sidebar{display:block}
+  .lab-layout[data-pane="data"]>.right-sidebar{display:block}
+  .left-sidebar .side-scroll,.right-sidebar .side-scroll{
+    max-width:860px;margin:0 auto;
+    padding:20px max(18px,env(safe-area-inset-right)) 26px max(18px,env(safe-area-inset-left));
+  }
+  .right-sidebar .side-scroll{max-width:920px}
+  .stage{padding:12px 16px 14px}
+  .lab-mobile-nav{
+    display:flex;flex:none;align-items:stretch;justify-content:center;gap:6px;
+    padding:6px max(12px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    background:rgba(255,255,255,.94);backdrop-filter:blur(18px);
+    border-top:1px solid var(--line-1);box-shadow:0 -4px 18px rgba(28,54,78,.06);z-index:50;
+  }
+  .pane-tab{
+    flex:1;max-width:230px;min-width:0;min-height:52px;padding:5px 8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border-radius:12px;color:var(--tx-2);font-size:11px;font-weight:700;line-height:1.3;
+    transition:background var(--t-fast),color var(--t-fast),transform var(--t-fast);
+  }
+  .pane-tab svg{width:21px;height:21px;flex:none}
+  .pane-tab span{white-space:nowrap}
+  .pane-tab.active{background:var(--accent-soft);color:var(--accent)}
+  .pane-tab:active{transform:scale(.97)}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
+}
+
+/* 平板：数据页利用横向空间，读数排成自适应网格 */
+@media(min-width:641px) and (max-width:980px){
+  .readout-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .feature-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+  .fbd-box{height:230px}
+  .formula-mini{font-size:14px;gap:5px}
+}
+
+/* 手机：顶栏改为清晰的图标按钮，所有标签仍保留给辅助技术 */
+@media(max-width:640px){
+  .lab-topbar{height:56px;gap:4px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+  .back-btn{min-width:40px;min-height:44px;padding:8px;justify-content:center;flex:none}
+  .back-btn span{display:none}
+  .lab-title{flex:1;padding-left:8px}
+  .lab-title-main{font-size:14px;gap:5px;min-width:0}
+  .lab-title-main b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lab-title-sub{display:none}
+  .lab-top-actions{margin-left:0;gap:2px}
+  .lab-top-actions .btn{width:40px;height:44px;min-height:44px;padding:0;gap:0;font-size:0;border-color:transparent;background:transparent}
+  .lab-top-actions .btn svg{width:18px;height:18px}
+  .lab-top-actions .btn:hover{background:var(--bg-2);border-color:transparent;transform:none}
+  #fullscreenBtn span{display:none}
+  .stage{padding:10px 12px 12px}
+  .stage-head{margin-bottom:6px}
+  .canvas-box{border-radius:12px}
+  .left-sidebar .side-scroll,.right-sidebar .side-scroll{padding:18px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+  .side-sec-title h3{font-size:14px}
+  .toggle-list{gap:3px}
+  .readout{padding:9px 10px}
+  .readout .rv{font-size:16px}
+  .formula-mini{font-size:15px;line-height:2}
+  .lesson-box h4{font-size:14px}
+  .lesson-box p{font-size:13px;line-height:1.8}
+  .lesson-formula{font-size:14px}
+  .lm-step p{font-size:13.5px}
+
+  /* 公式推演在手机上铺满整屏，标题固定，长公式在各自卡片内横向滑动 */
+  #formulaModal{padding:0}
+  .formula-modal{
+    width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;
+    padding:0;overflow-y:auto;overflow-x:hidden;
+  }
+  .formula-modal-head{
+    position:sticky;top:0;z-index:3;align-items:center;margin:0;
+    padding:max(16px,env(safe-area-inset-top)) 16px 13px;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line-1);box-shadow:0 4px 14px rgba(28,54,78,.05);
+  }
+  .formula-modal-head h2{font-size:19px;margin-top:3px}
+  .formula-scroll-hint{display:block}
+  #closeFormula{width:42px;height:42px;min-height:42px;flex:none}
+  .formula-steps{gap:10px;padding:14px max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .fstep{gap:10px;padding:14px 12px;border-radius:12px}
+  .fstep-no{width:24px;height:24px;border-radius:7px;margin-top:1px}
+  .fstep-body h4{font-size:13px;margin-bottom:7px}
+  .fstep-eq{font-size:17px;line-height:2;padding:5px 0}
+  .fstep-note{font-size:12.5px;line-height:1.75}
+  .modal-backdrop{padding:12px}
+  .modal:not(.formula-modal){padding:20px 18px;border-radius:16px}
+  .lesson-modal h2{font-size:19px}
+  .lm-step{padding:14px}
+}
+
+@media(max-width:360px){
+  .lab-title-main #modelIcon{display:none}
+  .lab-top-actions .btn{width:38px}
+}
+
+/* 手机竖屏：播放条分两行，保留全部按钮且滑块更好拖 */
+@media(max-width:640px) and (orientation:portrait){
+  .playbar{
+    display:grid;grid-template-columns:repeat(4,44px) minmax(0,1fr);
+    gap:6px;padding:8px;align-items:center;
+  }
+  .playbar .btn.icon{width:44px;height:44px}
+  .time-readout{grid-column:5;grid-row:1;min-width:0;text-align:right;padding-right:4px;font-size:14px}
+  .timeline{grid-column:1 / 5;grid-row:2;width:100%;min-width:0;margin:0;align-self:center}
+  .playbar .select.sm{
+    grid-column:5;grid-row:2;justify-self:end;width:76px;min-width:0;min-height:36px;
+    padding:7px 24px 7px 8px;font-size:12px;background-position:right 7px center;
+  }
+}
+
+/* 手机横屏的普通浏览模式：压缩顶栏与底栏，避免画布和控制条被挤出屏幕 */
+@media(max-width:980px) and (max-height:500px) and (orientation:landscape){
+  .lab-topbar{height:46px;gap:8px}
+  .back-btn{padding-top:6px;padding-bottom:6px}
+  .lab-title-sub{display:none}
+  .lab-top-actions{gap:4px}
+  .lab-top-actions .btn{height:38px;min-height:38px;padding:6px 10px}
+  .lab-mobile-nav{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .pane-tab{min-height:44px;flex-direction:row;gap:6px;font-size:11.5px}
+  .pane-tab svg{width:18px;height:18px}
+  .stage{padding:8px 12px 10px}
+  .stage-head{display:none}
+  .canvas-box{min-height:0}
+  .playbar{margin-top:6px;padding-top:5px;padding-bottom:5px}
+}
+
+/* 全屏演示：隐藏辅助面板，把空间留给画布 */
 .lab-body.focus .left-sidebar,.lab-body.focus .right-sidebar{display:none}
 .lab-body.focus .lab-layout{grid-template-columns:1fr}
 .lab-body.focus .stage{padding:var(--sp-4) var(--sp-6)}
 .lab-body.focus .canvas-box{height:auto;min-height:0}
+.lab-body.focus .lab-mobile-nav{display:none}
+.lab-body.focus .toast{bottom:18px}
 
-@media(max-width:1180px){
-  .lab-layout{grid-template-columns:238px minmax(0,1fr) 268px}
+@media(max-width:980px){
+  .lab-body.focus .lab-layout{display:block}
+  .lab-body.focus .sidebar{display:none!important}
+  .lab-body.focus .stage{
+    display:flex!important;position:absolute;inset:0;padding:8px 12px 10px;overflow:hidden;
+  }
+  .lab-body.focus .stage-head{display:none}
+  .lab-body.focus .canvas-box{border-radius:12px}
+  .lab-body.focus .lab-topbar{
+    height:46px;gap:6px;background:var(--bg-1);
+    padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));
+  }
+  .lab-body.focus .back-btn,.lab-body.focus .lab-title,
+  .lab-body.focus #lessonBtn,.lab-body.focus #formulaBtn,.lab-body.focus #resetAllBtn{display:none}
+  .lab-body.focus .lab-top-actions{margin-left:auto;gap:4px}
+  .lab-body.focus #fullscreenBtn{
+    display:inline-flex;width:auto;min-width:44px;height:38px;min-height:38px;padding:0 12px;
+    gap:6px;font-size:12px;border-color:var(--line-2);background:var(--bg-2);
+  }
+  .lab-body.focus #fullscreenBtn span{display:inline}
 }
-@media(max-width:960px){
-  .lab-layout{grid-template-columns:220px minmax(0,1fr)}
-  .right-sidebar{display:none}
+
+/* 触屏设备竖屏进入全屏：若系统未能自动转横屏，给出明确的旋转引导 */
+@media(max-width:980px) and (orientation:portrait){
+  .lab-body.touch-ui.focus .rotate-prompt{display:flex}
 }
-@media(max-width:720px){
-  .lab-layout{grid-template-columns:1fr}
-  .left-sidebar{display:none}
-  .lab-topbar{gap:6px;padding:0 var(--sp-2)}
-  .lab-title{padding-left:var(--sp-2)}
-  .lab-title-sub{display:none}
-  .lab-top-actions .btn span{display:none}
+
+@media(max-width:640px){
+  .lab-body.focus .stage{padding:6px 8px 8px}
+  .lab-body.focus .playbar{display:flex;align-items:center;gap:5px;padding:6px 7px;margin-top:6px}
+  .lab-body.focus .playbar .btn.icon{width:40px;height:40px;min-height:40px}
+  .lab-body.focus .time-readout{flex:none;width:auto;min-width:46px;text-align:center;padding-right:0}
+  .lab-body.focus .timeline{flex:1;width:auto;min-width:32px;margin:0}
+  .lab-body.focus .playbar .select.sm{flex:none;width:auto;min-width:0;min-height:34px;padding:6px 23px 6px 8px}
 }

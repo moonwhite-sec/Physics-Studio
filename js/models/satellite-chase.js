@@ -117,6 +117,7 @@ window.MODELS['satellite-chase']={
     g.setWorld(-rmax,rmax,-rmax,rmax,{l:24,r:24,t:24,b:24});
     g.setAspect(true); // 等比坐标：轨道圆与卫星位置严格对齐
     g.begin('#ffffff');
+    const compact=g.w<520;
     if(ctx.v.stars){
       const c=g.ctx;c.save();
       for(let i=0;i<44;i++){
@@ -159,7 +160,12 @@ window.MODELS['satellite-chase']={
       const sx=s.r*Math.cos(s.a),sy=s.r*Math.sin(s.a);
       const vx=-Math.sin(s.a),vy=Math.cos(s.a);
       if(ctx.v.vec){const len=Math.hypot(vx,vy)||1;g.arrow(sx,sy,sx+vx/len*1.2,sy+vy/len*1.2,s.col,'v',{width:2,head:7,labelOffset:11})}
-      g.satellite(sx,sy,0.32,s.col,Math.atan2(-vy,vx),{label:ctx.v.label?s.lab:''});
+      g.satellite(sx,sy,0.32,s.col,Math.atan2(-vy,vx),{label:''});
+      if(ctx.v.label){
+        // 名称沿半径向外摆放，与切向速度箭头错开，运行时不会互相遮挡。
+        const [px,py]=g.P(sx,sy),ux=Math.cos(s.a),uy=Math.sin(s.a);
+        g.textPx(px+ux*24,py-uy*24,s.lab,s.col,11,'center','middle','600');
+      }
       const fl=idx===0?flameA:flameB;
       if(fl)g.flame(sx,sy,fl[0]*vx,fl[0]*vy,C.orange);
     });

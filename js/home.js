@@ -70,12 +70,21 @@
   searchInput.addEventListener('input',render);
 
   const helpModal = document.getElementById('helpModal');
-  const openHelp = ()=>helpModal.classList.add('show');
+  const openHelp = ()=>{
+    helpModal.classList.add('show');
+    helpModal.setAttribute('aria-hidden','false');
+    document.body.classList.add('modal-open');
+  };
+  const closeHelp = ()=>{
+    helpModal.classList.remove('show');
+    helpModal.setAttribute('aria-hidden','true');
+    document.body.classList.remove('modal-open');
+  };
   document.getElementById('helpBtn').onclick = (e)=>{e.preventDefault();openHelp()};
   document.getElementById('heroHelp').onclick = openHelp;
-  document.getElementById('closeHelp').onclick = ()=>helpModal.classList.remove('show');
-  helpModal.onclick = e=>{ if(e.target===helpModal) helpModal.classList.remove('show') };
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') helpModal.classList.remove('show') });
+  document.getElementById('closeHelp').onclick = closeHelp;
+  helpModal.onclick = e=>{ if(e.target===helpModal) closeHelp() };
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&helpModal.classList.contains('show')) closeHelp() });
 
   render();
 })();

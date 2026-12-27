@@ -72,6 +72,7 @@ window.MODELS['boat-crossing']={
     const xr=Math.max(q.drift, q.u*q.T)*1.3+20;
     g.setWorld(-xr*.15,xr,-d*.12,d*1.12,{l:46,r:24,t:22,b:30});
     g.begin('#ffffff');
+    const compact=g.w<520; // 竖屏手机：画布较窄，文字改用像素定位并拉开间距
 
     // 河水背景（上下岸之间）
     g.poly([[-xr*2,-d*.12],[xr*2,-d*.12],[xr*2,d*1.12],[-xr*2,d*1.12]],'#f2f6f9');
@@ -79,7 +80,10 @@ window.MODELS['boat-crossing']={
     g.line(-xr*2,0,xr*2,0,'#7d9b5c',3);
     g.line(-xr*2,d,xr*2,d,'#7d9b5c',3);
     g.text(2,d*1.03,'对岸','#7d9b5c',12,'left');
-    g.text(2,-d*.05,'出发岸','#7d9b5c',11,'left');
+    if(compact){
+      const [originX]=g.P(0,0),[,bottomLabelY]=g.P(0,-d*.05);
+      g.textPx(originX-8,bottomLabelY,'出发岸','#7d9b5c',11,'right');
+    }else g.text(2,-d*.05,'出发岸','#7d9b5c',11,'left');
 
     // 网格
     if(ctx.v.grid){
@@ -90,7 +94,10 @@ window.MODELS['boat-crossing']={
     for(let y=d*.2;y<d;y+=d*.35){
       g.arrow(-xr*.1,y,-xr*.1+q.u*3,y,C.blue,null,{width:1.6,head:7});
     }
-    g.text(-xr*.12,d*1.03,'水流 →','#3a7fc4',11,'left');
+    if(compact){
+      const [,topLabelY]=g.P(0,d*1.03);
+      g.textPx(g.w-24,topLabelY,'水流 →','#3a7fc4',11,'right');
+    }else g.text(-xr*.12,d*1.03,'水流 →','#3a7fc4',11,'left');
 
     const t=ctx.t;
     const bx=q.vx*t, by=q.vy*t;
@@ -107,14 +114,17 @@ window.MODELS['boat-crossing']={
     g.dot(0,d,5,'#1b2c3b');
     // 船
     g.dot(bx,by,7,C.green,'#ffffff');
-    g.text(bx,by+12,'船','#248f72',11,'center');
+    if(compact){
+      const [boatPx,boatPy]=g.P(bx,by);
+      g.textPx(boatPx-10,boatPy-12,'船',C.green,11,'right','middle','600');
+    }else g.text(bx,by+12,'船',C.green,11,'center');
 
     // 速度矢量分解（画在船位置）
     if(ctx.v.vec){
       const sc=Math.min(xr,d)/Math.max(q.speed,1)*0.22;
       g.arrow(bx,by,bx+q.vx*sc,by,C.orange,'vx',{width:2.2,head:8});
-      g.arrow(bx,by,bx,by+q.vy*sc,C.blue,'vy',{width:2.2,head:8});
-      g.arrow(bx,by,bx+q.vx*sc,by+q.vy*sc,C.green,'v合',{width:2.6,head:9});
+      g.arrow(bx,by,bx,by+q.vy*sc,C.blue,'vy',{width:2.2,head:8,labelOffset:compact?-14:14});
+      g.arrow(bx,by,bx+q.vx*sc,by+q.vy*sc,C.green,'v合',{width:2.6,head:9,labelOffset:compact?24:14});
       g.decompose(bx,by,q.vx*sc,q.vy*sc,'#8fa0b0');
       // 船头方向
       const th=M.rad(q.theta);
@@ -239,7 +249,7 @@ function drawVelocityCircle(g,q){
   // 合速度
   g.arrowPx(cx,cy,px,py,C.green,'v合',{width:2.4,head:9});
   g.dotPx(cx,cy,3,'#1b2c3b');
-  g.textPx(cx+4,cy+12,'O','#7c8fa1',10);
+  g.textPx(cx-10,cy+12,'O','#7c8fa1',10);
   c.restore();
 }
 function roundRect(c,x,y,w,h,r){

@@ -5,6 +5,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const M=window.PM;
+const isTouchDevice=navigator.maxTouchPoints>0||!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+if(isTouchDevice)document.body.classList.add('touch-ui');
 
 /* ---------- KaTeX 公式渲染 ---------- */
 // 数据属性转义
@@ -172,6 +174,25 @@ function syncCaseTabs(){
   $('caseBadge').textContent=c?c.label:'';
 }
 
+/* ---------- 小屏分区：演示 / 参数与情形 / 数据与公式 ---------- */
+function setPane(name){
+  if(!['stage','params','data'].includes(name))return;
+  $('labLayout').dataset.pane=name;
+  document.querySelectorAll('.pane-tab').forEach(b=>{
+    const on=b.dataset.pane===name;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  if(name==='stage')scheduleCanvasResize();
+}
+
+function setModal(id,open){
+  const el=$(id);
+  if(!el)return;
+  el.classList.toggle('show',open);
+  el.setAttribute('aria-hidden',open?'false':'true');
+}
+
 /* ---------- 事件 ---------- */
 function bindEvents(){
   // 预设
@@ -228,21 +249,24 @@ function bindEvents(){
   $('lessonNext').onclick=()=>renderLesson(lessonIdx+1);
   $('lessonDemo').onclick=()=>{demoLesson()};
   $('lessonBtn').onclick=()=>{openLessonModal();if(!ctx.playing)togglePlay()};
-  $('closeLesson').onclick=()=>$('lessonModal').classList.remove('show');
-  $('lessonModal').onclick=e=>{if(e.target===$('lessonModal'))$('lessonModal').classList.remove('show')};
+  $('closeLesson').onclick=()=>setModal('lessonModal',false);
+  $('lessonModal').onclick=e=>{if(e.target===$('lessonModal'))setModal('lessonModal',false)};
 
   // 公式
   $('formulaBtn').onclick=openFormula;
   $('expandFormulaBtn').onclick=openFormula;
-  $('closeFormula').onclick=()=>$('formulaModal').classList.remove('show');
-  $('formulaModal').onclick=e=>{if(e.target===$('formulaModal'))$('formulaModal').classList.remove('show')};
+  $('closeFormula').onclick=()=>setModal('formulaModal',false);
+  $('formulaModal').onclick=e=>{if(e.target===$('formulaModal'))setModal('formulaModal',false)};
   // 运动学图像已移至左侧栏底部，无需布局切换
 
-  // 全屏
+  // 小屏底部分区导航
+  document.querySelectorAll('.pane-tab').forEach(b=>b.addEventListener('click',()=>setPane(b.dataset.pane)));
+
+  // 全屏 / 横屏演示
   $('fullscreenBtn').onclick=toggleFullscreen;
-  document.addEventListener('fullscreenchange',()=>{
-    if(!document.fullscreenElement){document.body.classList.remove('focus');$('fsLabel').textContent='全屏'}
-  });
+  $('rotateExitBtn').onclick=toggleFullscreen;
+  document.addEventListener('fullscreenchange',onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange',onFullscreenChange);
   // 重置
   $('resetAllBtn').onclick=()=>{
     (model.params||[]).forEach(p=>{ctx.targetP[p.key]=p.default;ctx.p[p.key]=p.default;$('pr-'+p.key).value=p.default});
@@ -260,17 +284,23 @@ function bindEvents(){
 
   // 键盘
   document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){setModal('formulaModal',false);setModal('lessonModal',false);return}
     if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
     if(e.code==='Space'){e.preventDefault();togglePlay()}
     if(e.key==='ArrowRight'){ctx.playing=false;stepTime(1/60*6);syncPlayIcon()}
     if(e.key==='ArrowLeft'){ctx.playing=false;stepTime(-1/60*6);syncPlayIcon()}
-    if(e.key==='Escape'){$('formulaModal').classList.remove('show');$('lessonModal').classList.remove('show')}
     if(e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey)toggleFullscreen();
   });
 
   // 悬停读取图像数据
   $('graphCanvas').addEventListener('mousemove',onGraphHover);
-  $('graphCanvas').addEventListener('mouseleave',()=>{$('graphTip').textContent='鼠标悬停读取数据'});
+  $('graphCanvas').addEventListener('mouseleave',()=>{$('graphTip').textContent='悬停或轻触图表读取数据'});
+  $('graphCanvas').addEventListener('pointerdown',onGraphHover);
+
+  // 旋转屏幕、切换全屏时重新测量画布
+  window.addEventListener('resize',scheduleCanvasResize,{passive:true});
+  window.addEventListener('orientationchange',scheduleCanvasResize,{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleCanvasResize,{passive:true});
 }
 
 function applyPreset(idx,silent){
@@ -420,7 +450,7 @@ function openLessonModal(){
   $('lessonModalBody').innerHTML=L.map((s,i)=>
     `<div class="lm-step"><h3>${i+1}. ${s.title}</h3><p>${s.text||''}</p>${s.formula?`<div class="mono" data-eq="${eqAttr(s.formula)}"></div>`:''}</div>`).join('');
   renderTeX($('lessonModalBody'));
-  $('lessonModal').classList.add('show');
+  setModal('lessonModal',true);
 }
 
 /* ---------- 公式 ---------- */
@@ -433,18 +463,70 @@ function renderFormulaSteps(){
     </div></div>`).join('');
   renderTeX(box);
 }
-function openFormula(){$('formulaModal').classList.add('show');renderTeX($('formulaSteps'))}
+function openFormula(){renderTeX($('formulaSteps'));setModal('formulaModal',true)}
 
-/* ---------- 全屏 ---------- */
-function toggleFullscreen(){
-  const focus=document.body.classList.toggle('focus');
+/* ---------- 全屏 / 横屏演示 ---------- */
+let resizeRaf=0;
+function scheduleCanvasResize(){
+  cancelAnimationFrame(resizeRaf);
+  resizeRaf=requestAnimationFrame(()=>{
+    if(simKit)simKit.resize();
+    if(graphKit)graphKit.resize();
+    if(fbdKit)fbdKit.resize();
+    if(ctx)ctx._dirty=true;
+  });
+}
+function syncFullscreenUI(){
+  const focus=document.body.classList.contains('focus');
   $('fsLabel').textContent=focus?'退出全屏':'全屏';
-  if(focus){
-    document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});
-  }else{
-    if(document.fullscreenElement)document.exitFullscreen&&document.exitFullscreen();
+  $('fullscreenBtn').title=focus?'退出全屏':'全屏演示';
+  $('fullscreenBtn').setAttribute('aria-label',focus?'退出全屏':'全屏演示');
+  $('fullscreenBtn').setAttribute('aria-pressed',focus?'true':'false');
+}
+function releaseOrientation(){
+  try{
+    const o=screen.orientation;
+    if(o&&typeof o.unlock==='function')o.unlock();
+  }catch(e){}
+}
+function onFullscreenChange(){
+  if(document.fullscreenElement||document.webkitFullscreenElement)return;
+  if(document.body.classList.contains('focus')){
+    document.body.classList.remove('focus');
+    releaseOrientation();
+    syncFullscreenUI();
+    scheduleCanvasResize();
   }
-  setTimeout(()=>{simKit&&simKit.resize();graphKit&&graphKit.resize();fbdKit&&fbdKit.resize();ctx._dirty=true},80);
+}
+function toggleFullscreen(){
+  const focus=!document.body.classList.contains('focus');
+  document.body.classList.toggle('focus',focus);
+  syncFullscreenUI();
+  if(focus){
+    const el=document.documentElement;
+    const request=el.requestFullscreen||el.webkitRequestFullscreen;
+    let entered=null;
+    try{
+      if(request)entered=request.call(el,{navigationUI:'hide'});
+    }catch(e){}
+    Promise.resolve(entered).then(()=>{
+      // 手机/平板竖屏进入全屏时，尝试自动锁定横屏；不支持时由旋转提示接替。
+      if(isTouchDevice&&window.innerWidth<=1024&&screen.orientation&&typeof screen.orientation.lock==='function'){
+        return screen.orientation.lock('landscape');
+      }
+    }).catch(()=>{});
+  }else{
+    releaseOrientation();
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    try{
+      if((document.fullscreenElement||document.webkitFullscreenElement)&&exit){
+        const done=exit.call(document);
+        if(done&&done.catch)done.catch(()=>{});
+      }
+    }catch(e){}
+  }
+  scheduleCanvasResize();
+  setTimeout(scheduleCanvasResize,160);
 }
 
 /* ---------- 轨迹 ---------- */
@@ -485,5 +567,7 @@ function toast(msg){
 /* 暴露给模型使用 */
 window.LabAPI={toast,ctx:()=>ctx,getModel:()=>model};
 
+setPane('stage');
+syncFullscreenUI();
 boot();
 })();

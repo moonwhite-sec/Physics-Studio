@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f9fb">
 <title>演示工作台 · 物理演示台</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="css/theme.css">
@@ -21,26 +22,26 @@
     <div class="lab-title-sub"><span id="modelSection"></span> · 课堂演示工作台</div>
   </div>
   <div class="lab-top-actions">
-    <button class="btn sm" id="lessonBtn" title="课堂讲解">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      课堂讲解
+    <button class="btn sm" id="lessonBtn" title="课堂讲解" aria-label="课堂讲解">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span class="btn-label">课堂讲解</span>
     </button>
-    <button class="btn sm" id="formulaBtn" title="公式推演（可放大）">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
-      公式推演
+    <button class="btn sm" id="formulaBtn" title="公式推演（可放大）" aria-label="公式推演">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+      <span class="btn-label">公式推演</span>
     </button>
-    <button class="btn sm" id="fullscreenBtn" title="全屏演示">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    <button class="btn sm" id="fullscreenBtn" title="全屏演示" aria-label="全屏演示">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       <span id="fsLabel">全屏</span>
     </button>
-    <button class="btn sm icon" id="resetAllBtn" title="重置全部">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    <button class="btn sm icon" id="resetAllBtn" title="重置全部" aria-label="重置全部">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
     </button>
   </div>
 </header>
 
 <!-- 三栏主体 -->
-<div class="lab-layout" id="labLayout">
+<div class="lab-layout" id="labLayout" data-pane="stage">
 
   <!-- 左：参数控制 -->
   <aside class="sidebar left-sidebar" id="leftSidebar">
@@ -83,7 +84,7 @@
             <button class="btn sm" id="graphZoomIn">放大</button>
             <button class="btn sm" id="graphZoomOut">缩小</button>
             <button class="btn sm" id="graphFit">自适应</button>
-            <span class="tip" id="graphTip">悬停读数</span>
+            <span class="tip" id="graphTip">悬停或轻触图表读取数据</span>
           </div>
         </div>
       </section>
@@ -112,9 +113,9 @@
       <button class="btn icon play-main" id="playBtn" title="播放/暂停">
         <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
       </button>
-      <button class="btn icon" id="stepBackBtn" title="单步后退">⏮</button>
-      <button class="btn icon" id="stepBtn" title="单步前进">⏭</button>
-      <button class="btn icon" id="restartBtn" title="重新开始">↺</button>
+      <button class="btn icon" id="stepBackBtn" title="单步后退" aria-label="单步后退">⏮</button>
+      <button class="btn icon" id="stepBtn" title="单步前进" aria-label="单步前进">⏭</button>
+      <button class="btn icon" id="restartBtn" title="重新开始" aria-label="重新开始">↺</button>
       <div class="time-readout mono"><span id="timeVal">0.00</span> <small>s</small></div>
       <input type="range" class="range timeline" id="timeline" min="0" max="1000" value="0">
       <select class="select sm" id="speedSelect" title="播放速度">
@@ -176,11 +177,27 @@
   </aside>
 </div>
 
+<!-- 手机 / 平板：用底部分区切换保留全部功能（桌面端隐藏） -->
+<nav class="lab-mobile-nav" id="mobileNav" aria-label="工作台面板切换">
+  <button type="button" class="pane-tab active" data-pane="stage" aria-pressed="true">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 8l4 2.5-4 2.5z"/></svg>
+    <span>演示</span>
+  </button>
+  <button type="button" class="pane-tab" data-pane="params" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h7M16 18h4"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="8.8" cy="12" r="2.2"/><circle cx="13.5" cy="18" r="2.2"/></svg>
+    <span>参数与情形</span>
+  </button>
+  <button type="button" class="pane-tab" data-pane="data" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="m7 15 4-4 3 2 5-6"/></svg>
+    <span>数据 · 公式</span>
+  </button>
+</nav>
+
 <!-- 公式推演弹窗 -->
-<div class="modal-backdrop" id="formulaModal">
+<div class="modal-backdrop" id="formulaModal" role="dialog" aria-modal="true" aria-labelledby="formulaModalTitle">
   <div class="modal formula-modal">
     <div class="formula-modal-head">
-      <div><span class="kicker">DERIVATION / 公式推演</span><h2 id="formulaModalTitle">公式推演</h2></div>
+      <div><span class="kicker">DERIVATION / 公式推演</span><h2 id="formulaModalTitle">公式推演</h2><span class="formula-scroll-hint">左右滑动可查看较长的公式</span></div>
       <button class="btn sm icon" id="closeFormula" title="关闭">✕</button>
     </div>
     <div class="formula-steps" id="formulaSteps"></div>
@@ -188,7 +205,7 @@
 </div>
 
 <!-- 课堂讲解弹窗（全屏演示时用） -->
-<div class="modal-backdrop" id="lessonModal">
+<div class="modal-backdrop" id="lessonModal" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
   <div class="modal lesson-modal">
     <div class="close-row"><button class="btn sm ghost" id="closeLesson">✕ 关闭</button></div>
     <span class="kicker">CLASSROOM LESSON</span>
@@ -198,6 +215,14 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="rotate-prompt" id="rotatePrompt" role="status" aria-live="polite">
+  <div class="rotate-glyph" aria-hidden="true">
+    <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="15" width="20" height="40" rx="4"/><path d="M37 48h6"/><path d="M59 22a25 25 0 0 1 3 28"/><path d="m61 54 1-7-7 2"/></svg>
+  </div>
+  <strong>请横屏观看动画</strong>
+  <p>转动设备即可铺满全屏演示，画布更宽、图形和标注更清楚。</p>
+  <button type="button" class="btn sm" id="rotateExitBtn">退出全屏</button>
+</div>
 
 <script>
 window.__labErrors=[];
