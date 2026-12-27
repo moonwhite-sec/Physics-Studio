@@ -83,6 +83,11 @@ window.MODELS['orbit-transfer']={
     g.setWorld(-span,span,-span,span,{l:24,r:24,t:24,b:24});
     g.setAspect(true); // 等比坐标：轨道圆与卫星位置严格对齐
     g.begin('#ffffff');
+    const nearLabel='① 近地点加速',farLabel='② 远地点加速';
+    const cText=g.ctx;cText.save();cText.font=`11px ${g.fontFamily()}`;
+    const labelW=Math.max(cText.measureText(nearLabel).width,cText.measureText(farLabel).width);cText.restore();
+    const [nearAnchor]=g.P(q.r1+0.9,0),[farAnchor]=g.P(-q.r2-0.9,0);
+    const tightLabels=!(farAnchor-labelW>=8&&nearAnchor+labelW<=g.w-8);
     // 星空点缀（浅色主题：淡青灰小点）
     if(ctx.v.stars){
       const c=g.ctx;c.save();
@@ -122,14 +127,22 @@ window.MODELS['orbit-transfer']={
       g.curve(pts,'rgba(36,143,114,.5)',2.6);
     }
     if(ctx.v.burn){
-      g.dot(q.r1,0,4,C.orange);g.text(q.r1+0.9,0.9,'① 近地点加速','#df7f3c',11,'left');
-      g.dot(-q.r2,0,4,C.orange);g.text(-q.r2-0.9,0.9,'② 远地点加速','#df7f3c',11,'right');
+      g.dot(q.r1,0,4,C.orange);g.dot(-q.r2,0,4,C.orange);
+      if(!tightLabels){
+        g.text(q.r1+0.9,0.9,nearLabel,C.orange,11,'left');
+        g.text(-q.r2-0.9,0.9,farLabel,C.orange,11,'right');
+      }else{
+        // 窄屏两侧留白不足时改为画布左上角图例，避免文字被裁切。
+        g.textPx(14,20,nearLabel,C.orange,11,'left','middle','600');
+        g.textPx(14,36,farLabel,C.orange,11,'left','middle','600');
+      }
     }
     if(ctx.v.vec){
       const len=Math.hypot(vx,vy)||1;
       g.arrow(sx,sy,sx+vx/len*1.4,sy+vy/len*1.4,C.blue,'v',{width:2.4,head:8,labelOffset:13});
     }
-    g.satellite(sx,sy,0.34,C.green,Math.atan2(-vy,vx),{label});
+    // 窄屏阶段标题已给出轨道阶段；省去卫星旁的文字，避免与速度箭头重叠。
+    g.satellite(sx,sy,0.34,C.green,Math.atan2(-vy,vx),{label:tightLabels?'':label});
     if(flameDir)g.flame(sx,sy,flameDir[0],flameDir[1],C.orange);
     const stageTxt=st.phase===1?'阶段一 · 低圆轨道运行':st.phase===2?'阶段二 · 椭圆转移（近快远慢）':'阶段三 · 高圆轨道运行';
     g.textPx(g.w-14,20,stageTxt,C.green,12,'right','middle','600');

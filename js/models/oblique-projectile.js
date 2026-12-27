@@ -42,6 +42,7 @@ window.MODELS['oblique-projectile']={
     const R=q.R,Hmax=q.Hmax;
     g.setWorld(-R*.05,R*1.1,-Hmax*.12,Hmax*1.2,{l:50,r:24,t:22,b:32});
     g.begin('#ffffff');
+    const compact=g.w<520;
     g.bgGrid(Hmax/4,'#eef2f6');
     g.ground(0,-R*.05,R*1.1);
     function traj(v,ang){const th=M.rad(ang),vx=v*Math.cos(th),vy=v*Math.sin(th),TT=2*vy/g;
@@ -66,7 +67,7 @@ window.MODELS['oblique-projectile']={
       const sc=Math.min(R,Hmax)/Math.max(Math.hypot(q.vx,curvy),1)*.25;
       g.arrow(x,y,x+q.vx*sc,y,C.blue,'vx',{width:2.2,head:8});
       g.arrow(x,y,x,y+curvy*sc,C.orange,'vy',{width:2.2,head:8});
-      g.arrow(x,y,x+q.vx*sc,y+curvy*sc,C.red,'v',{width:2.6,head:9});
+      g.arrow(x,y,x+q.vx*sc,y+curvy*sc,C.red,'v',{width:2.6,head:9,labelOffset:compact?(curvy>=0?28:-16):14});
       g.decompose(x,y,q.vx*sc,curvy*sc,'#8fa0b0');
     }
     H.badge(g,12,10,[
